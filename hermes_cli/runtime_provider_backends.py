@@ -279,7 +279,10 @@ def _resolve_openrouter_runtime(
     # Explicit "custom" stays "custom" rather than relabeling to "openrouter".
     if requested_norm != "custom":
         _warn_model_key_withheld(model_cfg, base_url, api_key, use_config_base_url, is_openrouter_context)
-        return rp._runtime("openrouter", cfg_api_mode or rp._detect_api_mode_for_url(base_url) or "chat_completions", base_url,
+        env_or_url = get_secret_str("OPENROUTER_BASE_URL", "").strip().rstrip("/")
+        is_or_route = requested_norm in {"openrouter", "or"} or is_openrouter_url or (bool(env_or_url) and base_url == env_or_url)
+        return rp._runtime("openrouter" if is_or_route else "custom",
+                           cfg_api_mode or rp._detect_api_mode_for_url(base_url) or "chat_completions", base_url,
                            api_key, source=source)
     # An explicit launch key is the operator's credential for this route and wins over the pool (R2-M1).
     if base_url and not rp.has_usable_secret(explicit_api_key):

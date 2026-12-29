@@ -1312,16 +1312,16 @@ def anthropic_prompt_cache_policy(
         eff_model = eff_model.get('model') or eff_model.get('default') or ''
     eff_model = eff_model if isinstance(eff_model, str) else str(eff_model or '')
     model_lower = eff_model.lower()
-    provider_lower = eff_provider.lower()
+    provider_lower = eff_provider.strip().lower()
     is_claude = "claude" in model_lower
     # Kimi/Moonshot via OpenRouter takes Claude's envelope cache_control; without it moonshotai/kimi-k2.6
     # served ~1% hits on 64K prompts (1% → 67% → 84% → 97% with it, #25970). The family matcher covers
     # bare k1./k2./k25 slugs.
     from agent.anthropic_endpoints import _model_name_is_kimi_family
     is_kimi = _model_name_is_kimi_family(eff_model) or "moonshot" in model_lower
-    is_openrouter = base_url_host_matches(eff_base_url, "openrouter.ai")
+    is_openrouter = provider_lower in {"openrouter", "or"} or base_url_host_matches(eff_base_url, "openrouter.ai")
     # Nous Portal proxies to OpenRouter; treat as OpenRouter-equivalent for cache layout.
-    is_nous_portal = base_url_host_matches(eff_base_url, "nousresearch.com")
+    is_nous_portal = provider_lower in {"nous", "nous-portal", "nousresearch"} or base_url_host_matches(eff_base_url, "nousresearch.com")
     is_anthropic_wire = eff_api_mode == "anthropic_messages"
     is_native_anthropic = is_anthropic_wire and (
         eff_provider == "anthropic" or base_url_hostname(eff_base_url) == "api.anthropic.com"
